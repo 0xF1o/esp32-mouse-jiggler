@@ -1,0 +1,88 @@
+name: Release and Web Flasher
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PlatformIO
+        run: pip install --upgrade platformio
+
+      - name: Build firmware
+        run: pio run
+
+      - name: Create merged firmware image
+        run: |
+          set -e
+          BOOTAPP=$(find "$HOME/.platformio/packages" -path '*framework-arduinoespressif32*/tools/partitions/boot_app0.bin' | head -n1)
+          mkdir -p dist
+          "$HOME/.platformio/packages/tool-esptool/esptool" --chip esp32c6 merge-bin \
+            -o dist/firmware-merged.bin \
+            --flash-mode qio --flash-freq 80m --flash-size 4MB \
+            0x0 .pio/build/esp32/bootloader.bin \
+            0x8000 .pio/build/esp32/partitions.bin \
+            0xe000 "$BOOTAPP" \
+            0x10000 .pio/build/esp32/firmware.bin
+
+      - name: Prepare web flasher files
+        run: |
+          cp web/index.html dist/
+          VERSION="${GITHUB_REF_NAME:-dev}"
+          cat > dist/manifest.json <<EOF
+          {
+            "name": "ESP32 Mouse Jiggler",
+            "version": "$VERSION",
+            "builds": [
+              {
+                "chipFamily": "ESP32-C6",
+                "parts": [
+                  { "path": "firmware-merged.bin", "offset": 0 }
+                ]
+              }
+            ]
+          }
+          EOF
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/firmware-merged.bin
+          generate_release_notes: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy-pages:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

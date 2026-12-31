@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESP32 Mouse Jiggler — Web Flasher</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
+    esp-web-install-button { display: block; margin: 1.5rem 0; }
+  </style>
+</head>
+<body>
+  <h1>ESP32 Mouse Jiggler</h1>
+  <p>Plug the ESP32-C6 board into USB, then click Install and choose the serial port.</p>
+  <esp-web-install-button manifest="manifest.json"></esp-web-install-button>
+  <p>Requires Chrome or Edge (Web Serial). If flashing does not start automatically, hold the <strong>BOOT</strong> button while connecting.</p>
+  <p>After flashing, pair with the device in your OS Bluetooth settings. The BOOT button toggles the jiggler on/off.</p>
+</body>
+</html>
