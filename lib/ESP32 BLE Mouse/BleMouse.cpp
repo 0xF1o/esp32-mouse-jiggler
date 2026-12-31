@@ -150,7 +150,7 @@ void BleMouse::taskServer(void* pvParameter) {
 
   bleMouseInstance->hid->manufacturer()->setValue(String(bleMouseInstance->deviceManufacturer.c_str()));
 
-  bleMouseInstance->hid->pnp(0x02, 0xe502, 0xa111, 0x0210);
+  bleMouseInstance->hid->pnp(0x02, 0x046d, 0xc52b, 0x0100);
   bleMouseInstance->hid->hidInfo(0x00,0x02);
 
   BLESecurity *pSecurity = new BLESecurity();

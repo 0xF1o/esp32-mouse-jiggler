@@ -1,7 +1,7 @@
 #include <Arduino.h>
 #include <BleMouse.h>
 
-#define DEVICE_NAME "Microsoft Ergonomic Mouse"
+#define DEVICE_NAME "Logitech M185"
 
 #define X_RANDOM_RANGE 5
 #define Y_RANDOM_RANGE 5
@@ -21,7 +21,7 @@ bool enableRightClick = false;
 #define USE_LED true  // Set to false if your board doesn't have an LED or you don't want to use it
 #define LED_PIN 2     // Change this to match your board's LED pin, if different
 
-BleMouse bleMouse(DEVICE_NAME);
+BleMouse bleMouse(DEVICE_NAME, "Logitech");
 
 unsigned long lastMoveTime = 0;
 unsigned long lastClickTime = 0;
@@ -30,6 +30,7 @@ unsigned long clickInterval = 0;
 unsigned long lastConnectedTime = 0;
 unsigned long lastDebounceTime = 0;
 bool wasConnected = false;
+bool hasConnected = false;
 bool lastButtonState = HIGH;
 bool buttonState;
 bool featuresActive = true;
@@ -70,6 +71,7 @@ void loop() {
     if (!wasConnected) {
       Serial.println("BLE Mouse connected");
       wasConnected = true;
+      hasConnected = true;
       wiggleMouse(); // Wiggle mouse on connection
     }
     lastConnectedTime = millis();
@@ -115,7 +117,7 @@ void checkConnectionAndReset() {
     wasConnected = false;
   }
 
-  if (millis() - lastConnectedTime > DISCONNECT_TIMEOUT) {
+  if (hasConnected && millis() - lastConnectedTime > DISCONNECT_TIMEOUT) {
     Serial.println("Connection timeout. Restarting ESP32...");
     delay(1000);  // Short delay to allow serial message to be sent
     ESP.restart();
