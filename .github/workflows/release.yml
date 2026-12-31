@@ -2,6 +2,8 @@ name: Release and Web Flasher
 
 on:
   push:
+    branches:
+      - master
     tags:
       - 'v*'
   workflow_dispatch:
@@ -43,7 +45,11 @@ jobs:
       - name: Prepare web flasher files
         run: |
           cp web/index.html dist/
-          VERSION="${GITHUB_REF_NAME:-dev}"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME}"
+          else
+            VERSION="latest"
+          fi
           cat > dist/manifest.json <<EOF
           {
             "name": "ESP32 Mouse Jiggler",
@@ -73,6 +79,7 @@ jobs:
 
   deploy-pages:
     needs: build
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
